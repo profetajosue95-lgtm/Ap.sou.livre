@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eu Sou Livre — Ministério Profético | vLivre 1.1</title>
+  <meta name="theme-color" content="#0B63CE">
+  <link rel="icon" href="assets/logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root{
+      --azul:#0B63CE;
+      --azul-escuro:#0a56b2;
+      --branco:#ffffff;
+      --dourado:#D4AF37;
+      --dourado-escuro:#B8860B;
+      --cinza:#111827;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#fff; color:#111;}
+    .app{display:flex;min-height:100dvh}
+    .side{width:10px;background:linear-gradient(180deg,var(--dourado),var(--dourado-escuro));flex:0 0 10px}
+    header{position:sticky;top:0;z-index:20;background:var(--azul);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+    .wrap{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+    .logo{width:54px;height:54px;border-radius:999px;border:3px solid var(--dourado);object-fit:cover;background:#fff}
+    .brand{display:flex;flex-direction:column;line-height:1.15}
+    .brand h1{margin:0;font-size:20px;font-weight:900}
+    .brand small{opacity:.95}
+    .versao{margin-left:auto;font-size:12px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:4px 8px;border-radius:999px}
+    nav{background:var(--azul-escuro)}
+    .menu{max-width:1100px;margin:0 auto;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap}
+    .menu button{background:transparent;color:#fff;border:2px solid transparent;border-bottom-width:3px;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+    .menu button.active{background:#fff;color:var(--azul-escuro);border-color:var(--dourado)}
+    .menu button:hover{background:rgba(255,255,255,.15)}
+    main{max-width:1100px;margin:16px auto;padding:16px}
+    .card{background:#fff;border:1px solid #e5e7eb;border-top:4px solid var(--dourado);border-radius:14px;padding:16px;box-shadow:0 8px 18px rgba(0,0,0,.06)}
+    .grid{display:grid;gap:16px}
+    @media(min-width:900px){.grid-2{grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:repeat(3,1fr)}}
+    h2{margin:0 0 8px 0;color:var(--azul-escuro)}
+    .slider{position:relative;height:320px;border-radius:14px;overflow:hidden;border:4px solid var(--dourado)}
+    .slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+    .slider img.show{opacity:1}
+    .ctrl{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.85);border:none;border-radius:10px;padding:6px 10px;font-size:22px;cursor:pointer}
+    .prev{left:8px}.next{right:8px}
+    .dots{position:absolute;bottom:8px;left:0;right:0;display:flex;gap:8px;justify-content:center}
+    .dot{width:10px;height:10px;border-radius:999px;background:#fff;opacity:.7;border:2px solid transparent}
+    .dot.active{background:var(--dourado);opacity:1;border-color:#fff}
+    .big{font-size:26px;font-weight:900;color:var(--azul-escuro);margin:0 0 8px 0}
+    .horario li{font-size:22px;list-style:none;margin:6px 0}
+    .horario li b{color:var(--dourado-escuro)}
+    .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+    .btn{display:inline-block;text-align:center;text-decoration:none;padding:12px 14px;border-radius:10px;font-weight:800;color:#fff}
+    .wa{background:#25D366}.fb{background:#1877F2}.yt{background:#FF0000}
+    label{font-weight:700;margin-top:8px;display:block}
+    input,textarea{width:100%;padding:10px;border:1px solid #e5e7eb;border-radius:10px}
+    textarea{min-height:120px;resize:vertical}
+    .btn-primary{background:var(--azul);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer}
+    .muted{opacity:.85;font-size:14px}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+    .gallery img{width:100%;height:140px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+    footer{padding:24px;text-align:center;color:#4b5563}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="side" aria-hidden="true"></div>
+    <div style="flex:1;min-width:0">
+      <header>
+        <div class="wrap">
+          <img class="logo" src="assets/logo.png" alt="Logo Eu Sou Livre">
+          <div class="brand">
+            <h1>Eu Sou Livre — Ministério Profético</h1>
+            <small>“Se o Filho vos libertar, verdadeiramente sereis livres” — João 8:36</small>
+          </div>
+          <span class="versao">vLivre 1.1</span>
+        </div>
+        <nav><div class="menu" id="menu"></div></nav>
+      </header>
+
+      <main id="view"></main>
+
+      <footer>
+        Sede: Dundo, Lunda Norte — Angola • © <span id="year"></span> Eu Sou Livre
+      </footer>
+    </div>
+  </div>
+
+<script>
+const LINKS = {
+  whatsapp: "https://chat.whatsapp.com/Jd82M7PDjTA9ncByxnVsB2?mode=ac_t",
+  facebook: "https://www.facebook.com/profile.php?id=61557266034012",
+  youtube: "https://youtube.com/@livreparasempre4001?si=Sf4CZxpN4g9N96j3"
+};
+const TABS = [
+  { id:"inicio", label:"Início" },
+  { id:"lider", label:"Líder" },
+  { id:"historia", label:"História do Líder" },
+  { id:"oracao", label:"Pedidos de Oração" },
+  { id:"enviar", label:"Enviar Testemunho" },
+  { id:"testemunhos", label:"Ver Testemunhos" },
+  { id:"anuncios", label:"Anúncios" },
+  { id:"galeria", label:"Galeria" }
+];
+const state = { tab: "inicio" };
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+function setTab(id){
+  state.tab = id; renderMenu(); renderView(); history.replaceState(null,"","#"+id);
+}
+function renderMenu(){
+  const menu = $("#menu"); menu.innerHTML = "";
+  TABS.forEach(t=>{
+    const b = document.createElement("button");
+    b.textContent = t.label; b.className = (t.id===state.tab) ? "active" : "";
+    b.onclick = () => setTab(t.id); menu.appendChild(b);
+  });
+}
+function viewInicio(){
+  return `
+  <section class="grid grid-2">
+    <div class="card">
+      <div class="slider" id="slider">
+        <img src="assets/logo.png" alt="Slide 1" class="show">
+        <img src="assets/lider.jpg" alt="Slide 2">
+        <button class="ctrl prev" aria-label="Anterior">‹</button>
+        <button class="ctrl next" aria-label="Próximo">›</button>
+        <div class="dots"><span class="dot active"></span><span class="dot"></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Horários dos Cultos</h2>
+      <ul class="horario">
+        <li><b>Domingo:</b> 09h às 12h</li>
+        <li><b>Terça (Ensino):</b> 16h às 18h</li>
+        <li><b>Sexta (Profético):</b> 16h às 18h</li>
+        <li><b>Sábado (Jovens):</b> 15h</li>
+      </ul>
+      <div class="actions" style="margin-top:10px">
+        <a class="btn wa" href="${LINKS.whatsapp}" target="_blank" rel="noopener">Grupo WhatsApp</a>
+        <a class="btn fb" href="${LINKS.facebook}" target="_blank" rel="noopener">Página Facebook</a>
+        <a class="btn yt" href="${LINKS.youtube}" target="_blank" rel="noopener">Canal YouTube</a>
+      </div>
+    </div>
+  </section>`;
+}
+function viewLider(){
+  return `
+  <section class="grid grid-2">
+    <div class="card">
+      <h2>Líder da Comunidade</h2>
+      <img src="assets/lider.jpg" alt="Líder" style="width:180px;height:180px;border-radius:999px;border:5px solid var(--dourado);object-fit:cover;display:block;margin:8px auto">
+      <p style="text-align:center;font-weight:800;color:var(--azul-escuro)">Profeta Josué Ricardo Alberto Balunga</p>
+      <p class="muted" style="text-align:center">Fundador e líder espiritual desde 2021</p>
+    </div>
+    <div class="card">
+      <h2>Missão</h2>
+      <p>O Ministério Profético “Eu Sou Livre” proclama Jesus Cristo, com foco em cura, libertação e restauração de vidas, conforme João 8:36.</p>
+      <p style="margin-top:8px">Acompanhe as mensagens e testemunhos no nosso canal: <a href="${LINKS.youtube}" target="_blank" rel="noopener">YouTube — Eu Sou Livre</a></p>
+    </div>
+  </section>`;
+}
+function viewHistoria(){
+  return `
+  <section class="card">
+    <h2>História do Líder</h2>
+    <p>Conheça mais sobre a caminhada e o chamado do nosso líder.</p>
+    <p>Assista aos conteúdos no canal oficial:</p>
+    <p><a href="${LINKS.youtube}" target="_blank" rel="noopener">youtube.com/@livreparasempre4001</a></p>
+  </section>`;
+}
+function viewOracao(){
+  const itens = JSON.parse(localStorage.getItem("oracoes_v1")||"[]");
+  return `
+  <section class="card">
+    <h2>Pedidos de Oração</h2>
+    <form id="formOracao">
+      <label>Seu pedido</label>
+      <textarea name="texto" placeholder="Escreva seu pedido de oração"></textarea>
+      <button class="btn-primary" style="margin-top:8px">Enviar</button>
+    </form>
+  </section>
+  <section class="grid" style="margin-top:16px">
+    ${itens.map(t=>`<div class="card"><p style="white-space:pre-wrap">${t}</p></div>`).join("")}
+  </section>`;
+}
+function viewEnviar(){
+  return `
+  <section class="card">
+    <h2>Enviar Testemunho</h2>
+    <form id="formTestemunho">
+      <label>Seu nome (opcional)</label>
+      <input name="nome" placeholder="Seu nome">
+      <label>Título</label>
+      <input name="titulo" placeholder="Ex.: Cura nas costas">
+      <label>Relato</label>
+      <textarea name="relato" placeholder="Conte o que Deus fez na sua vida"></textarea>
+      <button class="btn-primary" style="margin-top:8px">Enviar</button>
+    </form>
+    <p class="muted" style="margin-top:8px">Os testemunhos ficam salvos no seu navegador.</p>
+  </section>`;
+}
+function viewTestemunhos(){
+  const itens = JSON.parse(localStorage.getItem("testemunhos_v1")||"[]");
+  if(!itens.length) return `<section class="card"><h2>Testemunhos</h2><p class="muted">Ainda não há testemunhos publicados.</p></section>`;
+  return `<section class="grid grid-3">${itens.map(t=>`
+    <article class="card">
+      <h3 class="big" style="font-size:18px">${t.titulo||"Testemunho"}</h3>
+      <p class="muted">${t.nome||"Anônimo"}</p>
+      <p style="white-space:pre-wrap;margin-top:6px">${t.relato}</p>
+    </article>`).join("")}</section>`;
+}
+function viewAnuncios(){
+  const itens = JSON.parse(localStorage.getItem("anuncios_v1")||"[]");
+  return `
+  <section class="card">
+    <h2>Anúncios</h2>
+    <form id="formAnuncio">
+      <label>Escreva o anúncio</label>
+      <input name="texto" placeholder="Ex.: Vigília especial nesta sexta às 22h">
+      <button class="btn-primary" style="margin-top:8px">Publicar</button>
+    </form>
+  </section>
+  <section class="grid" style="margin-top:16px">
+    ${itens.map(t=>`<div class="card"><p>${t}</p></div>`).join("")}
+  </section>`;
+}
+function viewGaleria(){
+  const fotos = JSON.parse(localStorage.getItem("fotos_fb_cache")||"[]");
+  return `
+  <section class="card">
+    <h2>Galeria de Fotos</h2>
+    <p class="muted">Para carregar fotos públicas da página do Facebook, informe o Page ID e o Access Token.</p>
+    <div class="grid" style="grid-template-columns:1fr 2fr;gap:12px;margin-top:8px">
+      <div>
+        <label>Page ID</label>
+        <input id="fb_pageId" placeholder="ID da Página" value="${localStorage.getItem("fb_pageId")||"61557266034012"}">
+        <label style="margin-top:8px">Access Token (leitura)</label>
+        <input id="fb_token" placeholder="Token do Facebook" value="${localStorage.getItem("fb_token")||""}">
+        <button id="fb_load" class="btn-primary" style="margin-top:8px">Salvar e Carregar</button>
+        <div id="fb_status" class="muted" style="margin-top:8px"></div>
+        <div style="margin-top:8px">
+          <a class="btn fb" style="display:inline-block" href="${LINKS.facebook}" target="_blank" rel="noopener">Abrir Página no Facebook</a>
+        </div>
+      </div>
+      <div>
+        <div class="gallery" id="fb_gallery">
+          ${ (fotos.length ? fotos.map(f=>`<a href="${f.href||'#'}" target="_blank" rel="noopener"><img src="${f.src}" alt="Foto"></a>`).join("") :
+            `<img src="assets/logo.png" alt="Amostra">
+             <img src="assets/lider.jpg" alt="Amostra">`) }
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+function renderView(){
+  const v = $("#view");
+  if(state.tab==="inicio") v.innerHTML = viewInicio();
+  if(state.tab==="lider") v.innerHTML = viewLider();
+  if(state.tab==="historia") v.innerHTML = viewHistoria();
+  if(state.tab==="oracao") v.innerHTML = viewOracao();
+  if(state.tab==="enviar") v.innerHTML = viewEnviar();
+  if(state.tab==="testemunhos") v.innerHTML = viewTestemunhos();
+  if(state.tab==="anuncios") v.innerHTML = viewAnuncios();
+  if(state.tab==="galeria") v.innerHTML = viewGaleria();
+  bindAfterRender();
+}
+function bindAfterRender(){
+  const slider = $("#slider");
+  if(slider){
+    const imgs = $$(".slider img", slider);
+    const dots = $$(".dot", slider);
+    let idx = 0;
+    function show(i){
+      imgs.forEach(im=>im.classList.remove("show"));
+      dots.forEach(d=>d.classList.remove("active"));
+      imgs[i].classList.add("show");
+      dots[i].classList.add("active");
+      idx = i;
+    }
+    $(".prev", slider).onclick = ()=> show((idx-1+imgs.length)%imgs.length);
+    $(".next", slider).onclick = ()=> show((idx+1)%imgs.length);
+    setInterval(()=>$(".next", slider).click(), 4000);
+  }
+  const fO = $("#formOracao");
+  if(fO){
+    fO.onsubmit = (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(fO).entries());
+      if(!data.texto || !data.texto.trim()) return;
+      const list = JSON.parse(localStorage.getItem("oracoes_v1")||"[]");
+      list.unshift(data.texto.trim());
+      localStorage.setItem("oracoes_v1", JSON.stringify(list));
+      alert("Pedido enviado!");
+      setTab("oracao");
+    };
+  }
+  const fT = $("#formTestemunho");
+  if(fT){
+    fT.onsubmit = (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(fT).entries());
+      if(!data.relato || !data.relato.trim()) return;
+      const list = JSON.parse(localStorage.getItem("testemunhos_v1")||"[]");
+      list.unshift({nome:data.nome||"", titulo:data.titulo||"", relato:data.relato||""});
+      localStorage.setItem("testemunhos_v1", JSON.stringify(list));
+      alert("Testemunho enviado!");
+      setTab("testemunhos");
+    };
+  }
+  const fA = $("#formAnuncio");
+  if(fA){
+    fA.onsubmit = (e)=>{
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(fA).entries());
+      if(!data.texto || !data.texto.trim()) return;
+      const list = JSON.parse(localStorage.getItem("anuncios_v1")||"[]");
+      list.unshift(data.texto.trim());
+      localStorage.setItem("anuncios_v1", JSON.stringify(list));
+      alert("Anúncio publicado!");
+      setTab("anuncios");
+    };
+  }
+  const btnFB = $("#fb_load");
+  if(btnFB){
+    btnFB.onclick = async ()=>{
+      const pageId = $("#fb_pageId").value.trim();
+      const token = $("#fb_token").value.trim();
+      localStorage.setItem("fb_pageId", pageId);
+      localStorage.setItem("fb_token", token);
+      const status = $("#fb_status");
+      const gal = $("#fb_gallery");
+      status.textContent = "Carregando fotos do Facebook...";
+      gal.innerHTML = "";
+      try{
+        if(!token){ status.textContent = "⚠️ Informe um Access Token de leitura."; return; }
+        const url = `https://graph.facebook.com/v19.0/${pageId}/photos?type=uploaded&fields=images,link,created_time&limit=12&access_token=${encodeURIComponent(token)}`;
+        const res = await fetch(url);
+        if(!res.ok) throw new Error("Falha ao buscar fotos");
+        const data = await res.json();
+        const arr = (data.data||[]).map(f=>({src:(f.images&&f.images[0]&&f.images[0].source)||"", href:f.link})).filter(x=>x.src);
+        localStorage.setItem("fotos_fb_cache", JSON.stringify(arr));
+        gal.innerHTML = arr.map(f=>`<a href="${f.href||'#'}" target="_blank" rel="noopener"><img src="${f.src}" alt="Foto"></a>`).join("");
+        status.textContent = arr.length ? "" : "Nenhuma foto pública encontrada.";
+      }catch(e){
+        console.error(e);
+        status.textContent = "❌ Erro ao carregar. Verifique o Page ID e o Token.";
+      }
+    };
+  }
+}
+(function init(){
+  document.getElementById("year").textContent = new Date().getFullYear();
+  const hash = (location.hash||"").replace("#","");
+  if(hash && TABS.some(t=>t.id===hash)) state.tab = hash;
+  renderMenu(); renderView();
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
